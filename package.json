@@ -1,0 +1,77 @@
+{
+  "name": "organize-yonetim",
+  "productName": "Organize Yönetim",
+  "description": "WillToYou, Yarış Kazan ve Çekilişle Sat için birleşik yönetim uygulaması",
+  "author": "Organize Ticaret",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "preview": "vite preview",
+    "desktop": "npm run build && electron .",
+    "desktop:dev": "electron . --dev",
+    "dist:win": "npm run build && electron-builder --win",
+    "android:sync": "npm run build && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^9.1.2",
+    "@aparajita/capacitor-secure-storage": "^7.1.6",
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0",
+    "@supabase/supabase-js": "^2.58.0",
+    "lucide-react": "^0.344.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.18",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.5.3",
+    "vite": "^6.4.6"
+  },
+  "build": {
+    "appId": "com.organizeticaret.yonetim",
+    "productName": "Organize Yönetim",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "signAndEditExecutable": false,
+      "executableName": "OrganizeYonetim"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Organize Yönetim",
+      "artifactName": "OrganizeYonetim-Kurulum-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "OrganizeYonetim-${version}-tasinabilir.exe"
+    }
+  },
+  "allowScripts": {
+    "electron@33.4.11": true,
+    "esbuild@0.25.12": true
+  }
+}
