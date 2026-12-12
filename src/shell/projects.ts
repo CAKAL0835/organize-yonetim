@@ -1,11 +1,17 @@
 import wtyLogo from '../assets/wty-logo.png';
 import ykLogo from '../assets/yk-logo.png';
 import csLogo from '../assets/cs-logo.png';
+import fbLogo from '../assets/fb-logo.png';
+import blLogo from '../assets/bl-logo.png';
+import imLogo from '../assets/im-logo.png';
 import { supabase as wty } from '../modules/willtoyou/lib/supabase';
 import { supabase as yk } from '../modules/yariskazan/lib/supabase';
 import { supabase as cs } from '../modules/cekilislesat/lib/supabase';
+import { supabase as fb } from '../modules/fastbird/lib/supabase';
+import { supabase as bl } from '../modules/benimlesin/lib/supabase';
+import { supabase as im } from '../modules/influencer/lib/supabase';
 
-export type ProjectId = 'wty' | 'yk' | 'cs';
+export type ProjectId = 'wty' | 'yk' | 'cs' | 'fb' | 'bl' | 'im';
 export type View = 'home' | ProjectId;
 
 export interface ProjectMeta {
@@ -46,6 +52,33 @@ export const PROJECTS: ProjectMeta[] = [
     logo: csLogo,
     accent: '#052655',
     client: cs
+  },
+  {
+    id: 'fb',
+    name: 'FastBird',
+    short: 'FastBird',
+    description: 'Kurye platformu: slider, belgeler, talepler',
+    logo: fbLogo,
+    accent: '#ff6600',
+    client: fb
+  },
+  {
+    id: 'bl',
+    name: 'Benimlesin',
+    short: 'Benimlesin',
+    description: 'Etkinlik ilanları, biletler, ödemeler',
+    logo: blLogo,
+    accent: '#420093',
+    client: bl
+  },
+  {
+    id: 'im',
+    name: 'Influencer Manager',
+    short: 'Influencer',
+    description: 'Influencer havuzu, teklifler, bildirimler, referanslar',
+    logo: imLogo,
+    accent: '#dd0f74',
+    client: im
   }
 ];
 

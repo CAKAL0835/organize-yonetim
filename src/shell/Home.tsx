@@ -5,6 +5,9 @@ import { useShell } from './ShellContext';
 import { supabase as wty } from '../modules/willtoyou/lib/supabase';
 import { supabase as yk } from '../modules/yariskazan/lib/supabase';
 import { supabase as cs } from '../modules/cekilislesat/lib/supabase';
+import { supabase as fb } from '../modules/fastbird/lib/supabase';
+import { supabase as bl } from '../modules/benimlesin/lib/supabase';
+import { supabase as im } from '../modules/influencer/lib/supabase';
 
 type Status = 'loading' | 'signed_out' | 'needs_code' | 'not_admin' | 'ready' | 'error';
 interface Card {
@@ -94,7 +97,83 @@ async function loadCs(): Promise<Card> {
   };
 }
 
-const LOADERS: Record<ProjectId, () => Promise<Card>> = { wty: loadWty, yk: loadYk, cs: loadCs };
+async function loadFb(): Promise<Card> {
+  const { data } = await fb.auth.getSession();
+  if (!data.session) return { status: 'signed_out', todo: [] };
+  const email = data.session.user.email ?? '';
+  const { data: p, error } = await fb.from('profiles').select('user_type').eq('id', data.session.user.id).maybeSingle();
+  if (error) return { status: 'error', email, todo: [], error: error.message };
+  if (p?.user_type !== 'admin') return { status: 'not_admin', email, todo: [] };
+  const c = (t: string) => fb.from(t).select('id', { count: 'exact', head: true });
+  const [users, docs, vip, invest] = await Promise.all([
+    headCount(c('profiles')),
+    headCount(c('courier_documents').in('status', ['uploaded', 'ai_ok', 'ai_flagged', 'ai_error'])),
+    headCount(c('vip_requests').eq('status', 'paid')),
+    headCount(c('investment_requests').eq('status', 'new'))
+  ]);
+  return {
+    status: 'ready',
+    email,
+    todo: [
+      { label: 'Kullanıcı', value: users.toLocaleString('tr-TR') },
+      { label: 'Onay bekleyen belge', value: docs, warn: docs > 0 },
+      { label: 'Kaparolu VIP talebi', value: vip, warn: vip > 0 },
+      { label: 'Yeni yatırım talebi', value: invest, warn: invest > 0 }
+    ]
+  };
+}
+
+async function loadBl(): Promise<Card> {
+  const { data } = await bl.auth.getSession();
+  if (!data.session) return { status: 'signed_out', todo: [] };
+  const email = data.session.user.email ?? '';
+  const { data: p, error } = await bl.from('profiles').select('role').eq('id', data.session.user.id).maybeSingle();
+  if (error) return { status: 'error', email, todo: [], error: error.message };
+  if (p?.role !== 'admin') return { status: 'not_admin', email, todo: [] };
+  const [users, pending, live, refunds] = await Promise.all([
+    headCount(bl.from('profiles').select('id', { count: 'exact', head: true })),
+    headCount(bl.from('events').select('id', { count: 'exact', head: true }).eq('status', 'pending')),
+    headCount(bl.from('events').select('id', { count: 'exact', head: true }).eq('status', 'approved').gt('ends_at', new Date().toISOString())),
+    headCount(bl.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'refund_failed'))
+  ]);
+  return {
+    status: 'ready',
+    email,
+    todo: [
+      { label: 'Kullanıcı', value: users.toLocaleString('tr-TR') },
+      { label: 'Onay bekleyen ilan', value: pending, warn: pending > 0 },
+      { label: 'Yayındaki etkinlik', value: live },
+      { label: 'Tamamlanmayan iade', value: refunds, warn: refunds > 0 }
+    ]
+  };
+}
+
+async function loadIm(): Promise<Card> {
+  const { data } = await im.auth.getSession();
+  if (!data.session) return { status: 'signed_out', todo: [] };
+  const email = data.session.user.email ?? '';
+  const { data: p, error } = await im.from('profiles').select('role').eq('id', data.session.user.id).maybeSingle();
+  if (error) return { status: 'error', email, todo: [], error: error.message };
+  if (p?.role !== 'admin' && p?.role !== 'staff') return { status: 'not_admin', email, todo: [] };
+  const [users, training, ads, refs] = await Promise.all([
+    headCount(im.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'user')),
+    headCount(im.from('training_applications').select('id', { count: 'exact', head: true }).eq('status', 'new')),
+    headCount(im.from('ad_requests').select('id', { count: 'exact', head: true }).eq('status', 'new')),
+    headCount(im.from('referrals').select('id', { count: 'exact', head: true }).eq('app', 'influencer'))
+  ]);
+  return {
+    status: 'ready',
+    email,
+    todo: [
+      { label: 'Influencer', value: users.toLocaleString('tr-TR') },
+      { label: 'Yeni eğitim başvurusu', value: training, warn: training > 0 },
+      { label: 'Yeni reklam talebi', value: ads, warn: ads > 0 },
+      { label: 'Davetle gelen', value: refs }
+    ]
+  };
+}
+
+const LOADERS: Record<ProjectId, () => Promise<Card>> = { wty: loadWty, yk: loadYk, cs: loadCs, fb: loadFb, bl: loadBl, im: loadIm };
 
 const STATUS_TEXT: Record<Status, string> = {
   loading: 'Yükleniyor...',
@@ -110,7 +189,10 @@ export default function Home() {
   const [cards, setCards] = useState<Record<ProjectId, Card>>({
     wty: { status: 'loading', todo: [] },
     yk: { status: 'loading', todo: [] },
-    cs: { status: 'loading', todo: [] }
+    cs: { status: 'loading', todo: [] },
+    fb: { status: 'loading', todo: [] },
+    bl: { status: 'loading', todo: [] },
+    im: { status: 'loading', todo: [] }
   });
 
   const load = useCallback(() => {
@@ -130,13 +212,13 @@ export default function Home() {
         <div className="flex items-start justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl font-semibold text-org-900">Genel bakış</h1>
-            <p className="text-sm text-org-500 mt-1">Üç projenin anlık durumu ve bekleyen işler</p>
+            <p className="text-sm text-org-500 mt-1">Projelerin anlık durumu ve bekleyen işler</p>
           </div>
           <button onClick={load} className="flex items-center gap-2 px-3 py-2 rounded-lg bg-white border border-org-200 text-sm text-org-700 hover:bg-org-100">
             <RefreshCw className="w-4 h-4" /> Yenile
           </button>
         </div>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3">
           {PROJECTS.map((p) => {
             const c = cards[p.id];
             return (

@@ -10,7 +10,10 @@ import Home from './shell/Home';
 const MODULES = {
   wty: lazy(() => import('./modules/willtoyou/App')),
   yk: lazy(() => import('./modules/yariskazan/App')),
-  cs: lazy(() => import('./modules/cekilislesat/App'))
+  cs: lazy(() => import('./modules/cekilislesat/App')),
+  fb: lazy(() => import('./modules/fastbird/App')),
+  bl: lazy(() => import('./modules/benimlesin/App')),
+  im: lazy(() => import('./modules/influencer/App'))
 };
 const VIEW_KEY = 'org-last-view';
 

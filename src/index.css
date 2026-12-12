@@ -259,6 +259,8 @@ body {
   to { background-position: 300% 0; }
 }
 .org-title {
+  line-height: 1.25; /* "g" kuyruğu kesilmesin */
+  padding-bottom: 0.1em;
   background: linear-gradient(90deg, #ffffff, #b9c4ff, #ffb27a, #ffffff);
   background-size: 300% 100%;
   -webkit-background-clip: text;

@@ -16,6 +16,17 @@ Aynı kod hem **Windows masaüstü uygulaması** (Electron) hem **Android uygula
   - Çekilişle Sat: `profiles.role = 'admin'` ve hesap aktif olmalı.
   - Hiçbir yerde service role anahtarı yoktur; yalnızca anon/publishable anahtarlar kullanılır.
 
+## FastBird sekmesi
+
+`src/modules/fastbird/`: canlı kurye takibi (OpenStreetMap), slider (görsel yükleme: `media` deposu), kampanya, kullanıcılar, kurye belgeleri, VIP ve yatırım talepleri, fırsat turları,
+ödemeler (salt okunur) ve uygulama ayarları. Yetki: `profiles.user_type = 'admin'` (RLS). `.env` içinde
+`VITE_FB_SUPABASE_URL` ve `VITE_FB_SUPABASE_ANON_KEY` gerekir.
+
+## Benimlesin sekmesi
+
+`src/modules/benimlesin/`: ilan onayı/reddi, etkinlik iptali ve iade, kullanıcı engelleme, ödemeler (salt okunur) ve komisyon/puan ayarları.
+Yetki: `profiles.role = 'admin'` (RLS). `.env` içinde `VITE_BL_SUPABASE_URL` ve `VITE_BL_SUPABASE_ANON_KEY` gerekir.
+
 ## Klasör yapısı
 
 ```

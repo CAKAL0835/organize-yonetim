@@ -53,7 +53,7 @@ export default function Login({ onDone }: { onDone: () => void }) {
 
         <div className="org-rise text-center mt-2 mb-6 md:mb-8" style={{ animationDelay: '0.15s' }}>
           <h1 className="org-title text-3xl md:text-5xl font-extrabold tracking-tight">Organize Yönetim</h1>
-          <p className="text-sm md:text-lg text-[#aab3d6] mt-2">Tek girişle üç projenin yönetimi</p>
+          <p className="text-sm md:text-lg text-[#aab3d6] mt-2">Tek girişle tüm projelerin yönetimi</p>
         </div>
 
         <form
@@ -208,10 +208,10 @@ function OrbScene() {
       <div className="org-orbit">
         <div className="org-orbit-spin">
           {PROJECTS.map((p, i) => (
-            <div key={p.id} className="org-orbit-item" style={{ '--a': `${i * 120}deg`, '--r': 'var(--orbit-r)' } as React.CSSProperties}>
+            <div key={p.id} className="org-orbit-item" style={{ '--a': `${i * (360 / PROJECTS.length)}deg`, '--r': 'var(--orbit-r)' } as React.CSSProperties}>
               <div
                 className="org-orbit-face w-12 h-12 md:w-16 md:h-16 rounded-2xl bg-white p-1.5 border border-white/40"
-                style={{ '--a': `${i * 120}deg`, boxShadow: `0 0 26px 2px ${p.accent}aa, 0 8px 20px rgba(0,0,0,0.5)` } as React.CSSProperties}
+                style={{ '--a': `${i * (360 / PROJECTS.length)}deg`, boxShadow: `0 0 26px 2px ${p.accent}aa, 0 8px 20px rgba(0,0,0,0.5)` } as React.CSSProperties}
               >
                 <img src={p.logo} alt="" className="w-full h-full object-contain rounded-xl" />
               </div>
