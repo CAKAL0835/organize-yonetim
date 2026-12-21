@@ -13,7 +13,8 @@ const MODULES = {
   cs: lazy(() => import('./modules/cekilislesat/App')),
   fb: lazy(() => import('./modules/fastbird/App')),
   bl: lazy(() => import('./modules/benimlesin/App')),
-  im: lazy(() => import('./modules/influencer/App'))
+  im: lazy(() => import('./modules/influencer/App')),
+  ad: lazy(() => import('./modules/acildestek/App'))
 };
 const VIEW_KEY = 'org-last-view';
 

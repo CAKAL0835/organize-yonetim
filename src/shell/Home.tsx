@@ -9,7 +9,7 @@ import { supabase as fb } from '../modules/fastbird/lib/supabase';
 import { supabase as bl } from '../modules/benimlesin/lib/supabase';
 import { supabase as im } from '../modules/influencer/lib/supabase';
 
-type Status = 'loading' | 'signed_out' | 'needs_code' | 'not_admin' | 'ready' | 'error';
+type Status = 'loading' | 'signed_out' | 'needs_code' | 'not_admin' | 'ready' | 'error' | 'web';
 interface Card {
   status: Status;
   email?: string;
@@ -173,7 +173,9 @@ async function loadIm(): Promise<Card> {
   };
 }
 
-const LOADERS: Record<ProjectId, () => Promise<Card>> = { wty: loadWty, yk: loadYk, cs: loadCs, fb: loadFb, bl: loadBl, im: loadIm };
+const loadAd = async (): Promise<Card> => ({ status: 'web', todo: [] });
+
+const LOADERS: Record<ProjectId, () => Promise<Card>> = { wty: loadWty, yk: loadYk, cs: loadCs, fb: loadFb, bl: loadBl, im: loadIm, ad: loadAd };
 
 const STATUS_TEXT: Record<Status, string> = {
   loading: 'Yükleniyor...',
@@ -181,7 +183,8 @@ const STATUS_TEXT: Record<Status, string> = {
   needs_code: 'E-posta doğrulama kodu bekleniyor',
   not_admin: 'Bu hesap bu projede yönetici değil',
   ready: 'Oturum açık',
-  error: 'Veriler okunamadı'
+  error: 'Veriler okunamadı',
+  web: 'Web paneli — kendi girişiyle açılır'
 };
 
 export default function Home() {
@@ -192,7 +195,8 @@ export default function Home() {
     cs: { status: 'loading', todo: [] },
     fb: { status: 'loading', todo: [] },
     bl: { status: 'loading', todo: [] },
-    im: { status: 'loading', todo: [] }
+    im: { status: 'loading', todo: [] },
+    ad: { status: 'loading', todo: [] }
   });
 
   const load = useCallback(() => {
@@ -239,7 +243,7 @@ export default function Home() {
                   <div className="flex items-center gap-2 text-xs">
                     <span
                       className={`w-2 h-2 rounded-full ${
-                        c.status === 'ready' ? 'bg-emerald-500' : c.status === 'loading' ? 'bg-org-200' : c.status === 'needs_code' ? 'bg-amber-500' : 'bg-red-500'
+                        c.status === 'ready' || c.status === 'web' ? 'bg-emerald-500' : c.status === 'loading' ? 'bg-org-200' : c.status === 'needs_code' ? 'bg-amber-500' : 'bg-red-500'
                       }`}
                     />
                     <span className="text-org-500 truncate">

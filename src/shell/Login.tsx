@@ -74,7 +74,7 @@ export default function Login({ onDone }: { onDone: () => void }) {
                 <li key={r.id} className="flex gap-2">
                   <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${r.ok ? 'bg-emerald-400' : 'bg-red-400'}`} />
                   <span>
-                    {PROJECTS.find((p) => p.id === r.id)!.name}: {r.ok ? 'giriş yapıldı' : r.message}
+                    {PROJECTS.find((p) => p.id === r.id)?.name}: {r.ok ? 'giriş yapıldı' : r.message}
                   </span>
                 </li>
               ))}
